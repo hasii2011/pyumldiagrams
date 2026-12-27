@@ -3,11 +3,15 @@ from typing import List
 from typing import cast
 
 from datetime import datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from time import strftime
 
 from unittest import TestSuite
 from unittest import main as unitTestMain
+
+from PIL import Image
 
 from codeallybasic.UnitTestBase import UnitTestBase
 
@@ -333,6 +337,38 @@ class TestImageDiagram(TestDiagramParent):
         diagram.write()
 
         self._assertIdenticalFiles(baseName=baseName, generatedFileName=fileName, fileSuffix=TEST_IMAGE_SUFFIX, failMessage='Sophisticated Layout image file should be identical')
+
+    def testWriteImageFormats(self) -> None:
+
+        formats = {
+            'diagram.png': 'PNG',
+            'diagram.JPG': 'JPEG',
+            'diagram.jpeg': 'JPEG',
+            'diagram.gif': 'GIF',
+            'diagram.v2.bmp': 'BMP',
+        }
+        for fileName, expectedFormat in formats.items():
+            with self.subTest(fileName=fileName), TemporaryDirectory() as directory:
+                path = Path(directory) / fileName
+                diagram = ImageDiagram(fileName=str(path), imageSize=Size(width=240, height=160))
+                diagram.drawClass(ClassDefinition(name='Example'))
+                diagram.write()
+
+                with Image.open(path) as image:
+                    image.load()
+                    self.assertEqual(expectedFormat, image.format)
+                    self.assertEqual((240, 160), image.size)
+
+    def testWriteDefaultsToPng(self) -> None:
+
+        for fileName in ('diagram', 'diagram.v2', 'diagram.png.backup'):
+            with self.subTest(fileName=fileName), TemporaryDirectory(suffix='.png') as directory:
+                path = Path(directory) / fileName
+                diagram = ImageDiagram(fileName=str(path))
+                diagram.write()
+
+                with Image.open(f'{path}.png') as image:
+                    self.assertEqual('PNG', image.format)
 
     UNADJUSTED_NAME: str = '/user/hasii/bogus'
     EXPECTED_SUFFIX: str = f'{ImageFormat.PNG.value}'

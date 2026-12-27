@@ -4,7 +4,9 @@
 [![PyPI version](https://badge.fury.io/py/pyumldiagrams.svg)](https://badge.fury.io/py/pyumldiagrams)
 [![Documentation Status](https://readthedocs.org/projects/pyumldiagrams/badge/?version=latest)](https://pyumldiagrams.readthedocs.io/en/latest/?badge=latest)
 
-PyUmlDiagrams is a set of helper code that allows Pyut to generate UML Diagrams in either pdf or image format.  Currently, the only supported image type is png.
+PyUmlDiagrams is a set of helper code that allows Pyut to generate UML diagrams in PDF or image format.
+
+`ImageDiagram` selects the image format from the file extension. Use `.png`, `.jpg`, `.jpeg`, `.bmp` or `.gif` in any letter case. For example, `ImageDiagram(fileName='Classes.jpg')` writes a JPEG when you call `write()`. If the extension is missing or unrecognized, `.png` is appended.
 
 The documentation is on [read the docs](https://pyumldiagrams.readthedocs.io/en/latest/).
 

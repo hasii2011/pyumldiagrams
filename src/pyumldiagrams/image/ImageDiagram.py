@@ -7,6 +7,7 @@ from logging import Logger
 from logging import getLogger
 
 from os import sep as osSep
+from pathlib import Path
 
 from codeallybasic.ResourceManager import ResourceManager
 
@@ -74,7 +75,8 @@ class ImageDiagram(BaseDiagram):
         Constructor
 
         Args:
-            fileName:  The output file name.  Including the suffix
+            fileName:  The output file name.  Use .png, .jpg, .jpeg, .bmp or .gif
+                       to select the format.  Otherwise .png is appended.
 
             docDisplayMethodParameters:  The global value to consult if a class value says UNSPECIFIED
 
@@ -217,7 +219,7 @@ class ImageDiagram(BaseDiagram):
         adjustedFileName: str = self._addSuffix(fileName=self._fileName, suffix=ImageDiagram.DEFAULT_IMAGE_FORMAT)
 
         self.logger.info(f'{adjustedFileName=}')
-        self._img.save(adjustedFileName, ImageDiagram.DEFAULT_IMAGE_FORMAT)
+        self._img.save(adjustedFileName)
 
     def _drawClassSymbol(self, classDefinition: ClassDefinition):
 
@@ -302,12 +304,10 @@ class ImageDiagram(BaseDiagram):
 
     def _addSuffix(self, fileName: str, suffix: str) -> str:
 
-        result = fileName.find(f'{ImageDiagram.SUFFIX_INDICATOR}{suffix}')
-        if result == -1:
-            adjustedFileName: str = f'{fileName}{ImageDiagram.SUFFIX_INDICATOR}{suffix}'
-        else:
-            adjustedFileName = fileName
-        return adjustedFileName
+        extension = Path(fileName).suffix.lower()
+        if extension == '.jpg' or extension in {f'.{fmt.value}' for fmt in ImageFormat}:
+            return fileName
+        return f'{fileName}{ImageDiagram.SUFFIX_INDICATOR}{suffix}'
 
     def __toInternalCoordinates(self, definition: ShapeDefinition) -> Tuple[int, int, int, int]:
 
